@@ -15,7 +15,7 @@
 
 > [!WARNING]
 > **Under construction.** The lab is mid-rebuild and this repo fills in as it goes. Only the Proxmox host prep
-> for node 2 is done so far.
+> and the admin user for node 2 are done so far.
 
 The plan is to wipe the lab and rebuild it from this repo every month, so anything I fix by hand and forget to write
 down here gets eaten on the next lap. The repo is the only source of truth, because it is the only thing that survives.
@@ -47,19 +47,33 @@ repository. Every step is a switch in `defaults/main.yml`.
 
 Ran on node 2. The second run changed nothing.
 
+`admin_user` gives each node a non-root admin login, so day-to-day work does not happen as root.
+
+- **Key-only login.** The account has no password, so the SSH key is the only way in.
+- **Passwordless sudo.** The sudoers file is checked with `visudo` before it is put in place, so a typo cannot break
+  sudo on the host.
+- **Dry run works on a fresh node.** A dry run does not really create the user, so the key step is skipped until the
+  user exists. Anywhere the user already exists, the dry run still shows whether the key would change.
+
+Root and password login stay on for now. Turning them off is a later role, run only after logging in as the admin
+user works.
+
+Ran on node 2: login and `sudo` checked by hand, and the second run changed nothing.
+
 ## Files
 
 | File | Purpose |
 |------|---------|
 | [`ansible/ansible.cfg`](ansible/ansible.cfg) | Inventory path, roles path, SSH pipelining |
 | [`ansible/inventory/hosts.example.yml`](ansible/inventory/hosts.example.yml) | Template for the real inventory (`hosts.yml`, gitignored) |
-| [`ansible/playbooks/proxmox-hosts.yml`](ansible/playbooks/proxmox-hosts.yml) | Host prep for a freshly installed Proxmox VE node |
-| [`ansible/roles/pve_post_install/`](ansible/roles/pve_post_install/) | The role above: tasks, defaults, handler, and the popup patch script |
+| [`ansible/playbooks/proxmox-hosts.yml`](ansible/playbooks/proxmox-hosts.yml) | Host prep and admin user for a freshly installed Proxmox VE node |
+| [`ansible/roles/pve_post_install/`](ansible/roles/pve_post_install/) | Host prep: tasks, defaults, handler, and the popup patch script |
+| [`ansible/roles/admin_user/`](ansible/roles/admin_user/) | Admin login: tasks and defaults |
 
 ## What's next
 
-**An admin user.** A new role, `admin_user`, creates a non-root admin account on each node with key-based SSH and
-passwordless sudo.
+**An unattended install.** A Proxmox answer file that picks the boot disk by its serial number, so node 2 can be
+wiped and reinstalled without anyone at the keyboard.
 
 ---
 

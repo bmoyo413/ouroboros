@@ -3,6 +3,9 @@
 all:
   children:
     pve:
+      vars:
+        admin_user_name: admin
+        admin_user_pubkey_file: ~/.ssh/id_ed25519_example.pub
       hosts:
         node2:
           ansible_host: 192.168.1.x

@@ -7,3 +7,5 @@
   roles:
     - role: pve_post_install
       tags: post_install
+    - role: admin_user
+      tags: admin_user

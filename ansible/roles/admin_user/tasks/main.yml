@@ -1,0 +1,47 @@
+---
+# Admin login for a lab host: one user, key-only SSH, passwordless sudo.
+# Root and password login stay on until ssh_hardening runs. Run that role only
+# after logging in as this user and running `sudo -v` works.
+
+# Proxmox VE ships without sudo.
+- name: Install sudo
+  ansible.builtin.apt:
+    name: sudo
+    state: present
+
+# No password is set, so the account can only be used with the SSH key.
+- name: Create the admin user
+  ansible.builtin.user:
+    name: "{{ admin_user_name }}"
+    shell: /bin/bash
+    create_home: true
+
+# A dry run does not really create the user above, and the key task cannot run
+# for a user that does not exist. This lookup only reads the user list, so it
+# runs even in a dry run. It sits after the create task: on a real run the user
+# exists by now, and in a dry run on a fresh node it does not.
+- name: Check whether the admin user exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ admin_user_name }}"
+    fail_key: false
+  check_mode: false
+
+# Skipped only in a dry run on a fresh node. Anywhere the user exists, the dry
+# run still shows whether the key would change.
+- name: Add the admin SSH key
+  when: ansible_facts.getent_passwd[admin_user_name] is not none
+  ansible.posix.authorized_key:
+    user: "{{ admin_user_name }}"
+    key: "{{ lookup('ansible.builtin.file', admin_user_pubkey_file) }}"
+
+# NOPASSWD because the user has no password to type. visudo checks the file
+# before it is put in place, so a typo here cannot break sudo on the host.
+- name: Allow the admin user to use sudo without a password
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ admin_user_name }}"
+    content: "{{ admin_user_name }} ALL=(ALL:ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
