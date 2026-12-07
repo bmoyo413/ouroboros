@@ -1,6 +1,5 @@
 ---
-# Host prep for a freshly installed Proxmox VE node.
-# Run from ansible/:  ansible-playbook playbooks/proxmox-hosts.yml --limit <node>
+# Host prep for a freshly installed Proxmox VE node: packages, admin login, SSH lockdown.
 - name: Prepare Proxmox VE hosts
   hosts: pve
   become: false
@@ -9,3 +8,7 @@
       tags: post_install
     - role: admin_user
       tags: admin_user
+    # Runs only as the admin user, never root.
+    - role: ssh_hardening
+      tags: ssh_hardening
+      become: true

@@ -1,0 +1,24 @@
+---
+# SSH lockdown for a lab host: no root login, no passwords, keys only.
+# Run after admin_user. The Proxmox web UI is not touched.
+
+# Run as the admin user, never root, so turning root off cannot lock anyone out.
+- name: Stop unless Ansible is logged in as the admin user
+  ansible.builtin.assert:
+    that:
+      - ansible_user | default('') == ssh_hardening_admin_user
+    fail_msg: >-
+      Log in as {{ ssh_hardening_admin_user }} (ansible_user in the inventory) before
+      running this role. As root, it would cut off the login Ansible is using.
+    quiet: true
+
+# A separate file survives upgrades that rewrite sshd_config. sshd -t checks it first.
+- name: Turn off root and password logins over SSH
+  ansible.builtin.template:
+    src: hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload sshd

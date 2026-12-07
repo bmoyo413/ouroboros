@@ -1,6 +1,6 @@
 ---
 # Post-install for a Proxmox VE 9 node without a subscription.
-# Rewritten from the community-scripts "PVE Post Install" script, keeping only:
+# Adapted from the community-scripts "PVE Post Install" script, keeping only:
 # free package sources, the popup hook, the upgrade, and a reboot for a new kernel.
 # Left out on purpose: high-availability toggles (nodes join a cluster), the mobile
 # UI patch, and the test repository.
@@ -34,6 +34,7 @@
     group: root
     mode: "0644"
     content: |
+      # Managed by Ansible (pve_post_install). Local edits are overwritten on the next run.
       Types: deb
       URIs: http://download.proxmox.com/debian/{{ item.path }}
       Suites: {{ pve_post_install_suite }}
@@ -73,8 +74,8 @@
     group: root
     mode: "0644"
     content: |
-      // Managed by Ansible (pve_post_install). Re-hides the subscription popup
-      // after package updates restore proxmoxlib.js.
+      // Managed by Ansible (pve_post_install). Local edits are overwritten on the next run.
+      // Re-hides the subscription popup after package updates restore proxmoxlib.js.
       DPkg::Post-Invoke { "/usr/local/sbin/pve-remove-nag.sh || true"; };
 
 - name: Uninstall the popup script and apt hook when remove_nag is false

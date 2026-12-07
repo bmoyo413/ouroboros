@@ -1,18 +1,20 @@
 #!/bin/sh
-# # Adapted from community-scripts ProxmoxVE post-pve-install.sh (same NoMoreNagging patch)
-
+# Managed by Ansible (pve_post_install). Local edits are overwritten on the next run.
 # Hide the Proxmox VE "No valid subscription" popup.
+# Adapted from community-scripts ProxmoxVE post-pve-install.sh (same NoMoreNagging patch).
 
 js=/usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
-old="res.data.status.toLowerCase() !== 'active'" # Is status not equal to active (Yes) = Show the popup
-new="res.data.status.toLowerCase() === 'NoMoreNagging'" # Is status equal to NoMoreNagging (No) = Dont show the popup
-# # if the file is missing or empty print a warning and exit
+# Original check: status is not "active", so the popup shows.
+old="res.data.status.toLowerCase() !== 'active'"
+# Patched check: status is never "NoMoreNagging", so the popup never shows.
+new="res.data.status.toLowerCase() === 'NoMoreNagging'"
+
+# File missing or empty: warn and stop.
 [ -s "$js" ] || { echo "pve-remove-nag: $js not found, skipped" >&2; exit 0; }
-# find the new line in the file if found exit
+# Already patched: nothing to do.
 grep -qF "$new" "$js" && exit 0
-# if the old line is not found under the file then continue
+# Original check not found: upstream changed the file, so warn and stop.
 if ! grep -qF "$old" "$js"; then
-# print warning and stop 
   echo "pve-remove-nag: popup check not found in $js, upstream changed it" >&2
   exit 0
 fi

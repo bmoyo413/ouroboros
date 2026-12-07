@@ -33,7 +33,7 @@ Real hostnames and IPs only go in `hosts.yml`, which is gitignored. Everything i
 
 ## What it does
 
-`pve_post_install` takes a fresh Proxmox VE 9 node and sets it up to run without a subscription. Rewritten from the
+`pve_post_install` takes a fresh Proxmox VE 9 node and sets it up to run without a subscription. Adapted from the
 community-scripts "PVE Post Install" script, keeping only what this lab needs.
 
 - **Checks the host first.** Stops unless it is Proxmox VE on Debian trixie.

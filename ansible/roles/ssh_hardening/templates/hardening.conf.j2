@@ -1,0 +1,14 @@
+# Managed by Ansible (ssh_hardening). Local edits are overwritten on the next run.
+# Loaded before /etc/ssh/sshd_config, and sshd keeps the first value it reads,
+# so these settings win.
+
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+{% if ssh_hardening_root_allowed_from | length > 0 %}
+
+# Other cluster nodes only: root with a key, never a password.
+Match Address {{ ssh_hardening_root_allowed_from | join(',') }}
+    PermitRootLogin prohibit-password
+{% endif %}
