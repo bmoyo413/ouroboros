@@ -25,14 +25,15 @@ down here gets eaten on the next lap. The repo is the only source of truth, beca
 ```sh
 cd ansible
 cp inventory/hosts.example.yml inventory/hosts.yml   # fill in the real values
-ansible-playbook playbooks/proxmox-hosts.yml --limit node2 --check --diff   # dry run first
-ansible-playbook playbooks/proxmox-hosts.yml --limit node2
+# first run on a fresh node logs in as root, so skip the SSH lockdown
+ansible-playbook playbooks/proxmox-hosts.yml --limit node2 --skip-tags ssh_hardening --check --diff   # dry run first
+ansible-playbook playbooks/proxmox-hosts.yml --limit node2 --skip-tags ssh_hardening
 ```
 
 Real hostnames and IPs only go in `hosts.yml`, which is gitignored. Everything in the repo is a placeholder.
 
-On a fresh node the first run logs in as root, so add `--skip-tags ssh_hardening` to it. Once the admin login
-works, point `ansible_user` at the admin user and run the playbook again to lock SSH down.
+Once the admin login works, point `ansible_user` at the admin user and run the playbook again without
+`--skip-tags` to lock SSH down.
 
 ## What it does
 
