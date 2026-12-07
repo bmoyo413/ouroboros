@@ -1,8 +1,9 @@
 ---
 # Host prep for a freshly installed Proxmox VE node: packages, admin login, SSH lockdown.
+# become is on for the whole play: once ansible_user is the admin user, every role needs sudo.
 - name: Prepare Proxmox VE hosts
   hosts: pve
-  become: false
+  become: true
   roles:
     - role: pve_post_install
       tags: post_install
@@ -11,4 +12,3 @@
     # Runs only as the admin user, never root.
     - role: ssh_hardening
       tags: ssh_hardening
-      become: true
