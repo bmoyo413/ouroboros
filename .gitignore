@@ -12,3 +12,6 @@ id_*
 .venv/
 *.retry
 .DS_Store
+
+# coldboot answers (will hold the root password hash): local only.
+install/configs/
