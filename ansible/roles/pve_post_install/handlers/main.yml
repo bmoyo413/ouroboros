@@ -1,4 +1,5 @@
 ---
+# Runs only when a task changed the package sources.
 - name: Refresh apt cache
   ansible.builtin.apt:
     update_cache: true
