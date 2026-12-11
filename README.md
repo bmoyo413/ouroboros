@@ -83,6 +83,7 @@ The Proxmox web UI login is not touched. Not run on a real host yet.
 | [`ansible/roles/pve_post_install/`](ansible/roles/pve_post_install/) | Host prep: tasks, defaults, handler, and the popup patch script |
 | [`ansible/roles/admin_user/`](ansible/roles/admin_user/) | Admin login: tasks and defaults |
 | [`ansible/roles/ssh_hardening/`](ansible/roles/ssh_hardening/) | SSH lockdown: tasks, defaults, handler, and the sshd drop-in template |
+| [`install/`](install/) | Unattended install, in progress: `coldboot.py` asks one node's install questions and checks each answer; `answer.example.toml` is the answer file template |
 
 ## What's next
 
